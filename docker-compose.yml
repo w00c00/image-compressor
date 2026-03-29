@@ -1,0 +1,11 @@
+version: '3.8'
+
+services:
+  image-compressor:
+    build: .
+    ports:
+      - "3457:3457"
+    volumes:
+      - ./uploads:/app/uploads
+      - ./downloads:/app/downloads
+    restart: unless-stopped

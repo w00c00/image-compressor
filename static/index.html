@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>图片批量压缩工具</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+        }
+
+        .upload-area {
+            border: 3px dashed #667eea;
+            border-radius: 15px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #f8f9ff;
+            margin-bottom: 30px;
+        }
+
+        .upload-area:hover {
+            border-color: #764ba2;
+            background: #f0f2ff;
+        }
+
+        .upload-area.dragover {
+            border-color: #764ba2;
+            background: #e8ebff;
+            transform: scale(1.02);
+        }
+
+        .upload-icon {
+            font-size: 60px;
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+
+        .upload-text {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .upload-subtext {
+            color: #999;
+            font-size: 0.9em;
+            margin-top: 10px;
+        }
+
+        .settings {
+            background: #f8f9ff;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+
+        .settings h3 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .input-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .input-group label {
+            color: #666;
+            font-weight: 500;
+        }
+
+        .input-group input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .file-list {
+            margin-bottom: 30px;
+        }
+
+        .file-list h3 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .file-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 15px;
+            background: #f8f9ff;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .file-item .name {
+            color: #333;
+            font-weight: 500;
+        }
+
+        .file-item .size {
+            color: #999;
+            font-size: 0.9em;
+        }
+
+        .file-item .remove {
+            color: #ff4757;
+            cursor: pointer;
+            font-size: 20px;
+            padding: 5px;
+        }
+
+        .file-item .remove:hover {
+            color: #ff3838;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 15px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        .progress {
+            display: none;
+            margin-bottom: 20px;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .progress-text {
+            text-align: center;
+            color: #666;
+            margin-top: 10px;
+        }
+
+        .results {
+            display: none;
+            background: #f8f9ff;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .results h3 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 15px;
+            background: white;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .result-item .info {
+            flex: 1;
+        }
+
+        .result-item .filename {
+            color: #333;
+            font-weight: 500;
+        }
+
+        .result-item .sizes {
+            color: #666;
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+
+        .result-item .success {
+            color: #2ecc71;
+            font-size: 20px;
+        }
+
+        .result-item .error {
+            color: #ff4757;
+            font-size: 20px;
+        }
+
+        .summary {
+            text-align: center;
+            color: #666;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px solid #e0e0e0;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🖼️ 图片批量压缩工具</h1>
+        
+        <div class="upload-area" id="uploadArea">
+            <div class="upload-icon">📁</div>
+            <div class="upload-text">点击或拖拽文件到这里</div>
+            <div class="upload-subtext">支持 JPG、PNG、WebP 格式，可多选</div>
+            <input type="file" id="fileInput" multiple accept=".jpg,.jpeg,.png,.webp" style="display: none;">
+        </div>
+
+        <div class="file-list hidden" id="fileList">
+            <h3>已选择的文件 (<span id="fileCount">0</span>)</h3>
+            <div id="fileItems"></div>
+            <button class="btn btn-secondary" onclick="clearFiles()">清空文件</button>
+        </div>
+
+        <div class="settings">
+            <h3>⚙️ 压缩设置</h3>
+            <div class="input-group">
+                <label for="targetSize">目标文件大小:</label>
+                <input type="number" id="targetSize" value="200" min="10" max="10000">
+                <label>KB</label>
+            </div>
+        </div>
+
+        <button class="btn btn-primary" id="compressBtn" onclick="compressFiles()" disabled>
+            🚀 开始压缩
+        </button>
+
+        <div class="progress" id="progress">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="progress-text" id="progressText">正在压缩...</div>
+        </div>
+
+        <div class="results" id="results">
+            <h3>📊 压缩结果</h3>
+            <div id="resultItems"></div>
+            <div class="summary" id="summary"></div>
+        </div>
+    </div>
+
+    <script>
+        let selectedFiles = [];
+
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const fileList = document.getElementById('fileList');
+        const fileItems = document.getElementById('fileItems');
+        const fileCount = document.getElementById('fileCount');
+        const compressBtn = document.getElementById('compressBtn');
+        const progress = document.getElementById('progress');
+        const progressFill = document.getElementById('progressFill');
+        const progressText = document.getElementById('progressText');
+        const results = document.getElementById('results');
+        const resultItems = document.getElementById('resultItems');
+        const summary = document.getElementById('summary');
+
+        uploadArea.addEventListener('click', () => fileInput.click());
+
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            handleFiles(e.dataTransfer.files);
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            handleFiles(e.target.files);
+        });
+
+        function handleFiles(files) {
+            const validExtensions = ['.jpg', '.jpeg', '.png', '.webp'];
+            
+            for (let file of files) {
+                const ext = '.' + file.name.split('.').pop().toLowerCase();
+                if (validExtensions.includes(ext)) {
+                    selectedFiles.push(file);
+                }
+            }
+            
+            updateFileList();
+        }
+
+        function updateFileList() {
+            fileItems.innerHTML = '';
+            fileCount.textContent = selectedFiles.length;
+            
+            selectedFiles.forEach((file, index) => {
+                const item = document.createElement('div');
+                item.className = 'file-item';
+                item.innerHTML = `
+                    <span class="name">${file.name}</span>
+                    <span class="size">${formatFileSize(file.size)}</span>
+                    <span class="remove" onclick="removeFile(${index})">×</span>
+                `;
+                fileItems.appendChild(item);
+            });
+            
+            if (selectedFiles.length > 0) {
+                fileList.classList.remove('hidden');
+                compressBtn.disabled = false;
+            } else {
+                fileList.classList.add('hidden');
+                compressBtn.disabled = true;
+            }
+        }
+
+        function removeFile(index) {
+            selectedFiles.splice(index, 1);
+            updateFileList();
+        }
+
+        function clearFiles() {
+            selectedFiles = [];
+            updateFileList();
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i];
+        }
+
+        async function compressFiles() {
+            const targetSize = parseInt(document.getElementById('targetSize').value);
+            
+            if (!targetSize || targetSize < 10) {
+                alert('请输入有效的目标文件大小（至少10KB）');
+                return;
+            }
+            
+            if (selectedFiles.length === 0) {
+                alert('请先选择要压缩的文件');
+                return;
+            }
+
+            compressBtn.disabled = true;
+            progress.style.display = 'block';
+            results.style.display = 'none';
+            progressFill.style.width = '0%';
+            progressText.textContent = '正在上传文件...';
+
+            const formData = new FormData();
+            selectedFiles.forEach(file => {
+                formData.append('files', file);
+            });
+            formData.append('target_size_kb', targetSize);
+
+            try {
+                const response = await fetch('/compress', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                progressFill.style.width = '50%';
+                progressText.textContent = '正在压缩...';
+
+                const data = await response.json();
+
+                if (data.success) {
+                    progressFill.style.width = '100%';
+                    progressText.textContent = '压缩完成！';
+                    
+                    setTimeout(() => {
+                        displayResults(data);
+                        downloadZip(data.zip_file);
+                    }, 500);
+                } else {
+                    throw new Error('压缩失败');
+                }
+            } catch (error) {
+                alert('压缩过程中出错：' + error.message);
+                progress.style.display = 'none';
+                compressBtn.disabled = false;
+            }
+        }
+
+        function displayResults(data) {
+            results.style.display = 'block';
+            resultItems.innerHTML = '';
+            
+            data.compressed_files.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'result-item';
+                div.innerHTML = `
+                    <div class="info">
+                        <div class="filename">${item.original}</div>
+                        <div class="sizes">
+                            ${formatFileSize(item.original_size)} → ${formatFileSize(item.compressed_size)}
+                            (节省 ${Math.round((1 - item.compressed_size / item.original_size) * 100)}%)
+                        </div>
+                    </div>
+                    <span class="success">✓</span>
+                `;
+                resultItems.appendChild(div);
+            });
+
+            data.failed_files.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'result-item';
+                div.innerHTML = `
+                    <div class="info">
+                        <div class="filename">${item.filename}</div>
+                        <div class="sizes">错误: ${item.error}</div>
+                    </div>
+                    <span class="error">✗</span>
+                `;
+                resultItems.appendChild(div);
+            });
+
+            summary.innerHTML = `
+                <strong>总计:</strong> 成功 ${data.total_compressed} 个，失败 ${data.total_failed} 个
+            `;
+        }
+
+        function downloadZip(filename) {
+            const link = document.createElement('a');
+            link.href = `/download/${filename}`;
+            link.download = filename;
+            link.click();
+        }
+    </script>
+</body>
+</html>
